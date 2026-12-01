@@ -74,7 +74,7 @@ Porque apagar é a confirmação de que o trabalho foi feito. Enquanto o consumi
 
 ### 2. Com dois consumidores, como as mensagens se dividiram? A ordem foi mantida? O que a documentação do SQS diz sobre ordem nas filas padrão?
 
-As mensagens se dividiram entre os dois processos (os números estão na tabela de resultados): cada `receive_message` pega um lote de até 10 mensagens, então quem pede primeiro leva um lote e o outro pega o próximo. Nenhuma guia foi gerada pelos dois ao mesmo tempo, porque a mensagem recebida fica invisível para o outro. A ordem global não é garantida: cada consumidor processa a sua parte, e as duas saídas se intercalam. A documentação do SQS diz que a fila padrão faz *best-effort ordering*: normalmente entrega na ordem em que as mensagens foram enviadas, mas pode entregar fora de ordem. Quem precisa de ordem garantida usa uma fila FIFO.
+As mensagens se dividiram meio a meio e alternando: o consumidor A (PID 22716) ficou com as pares (R-002, R-004, ..., R-020) e o B (PID 22204) com as ímpares (R-001, R-003, ..., R-019), 10 guias para cada. Isso aconteceu porque os dois já estavam esperando na fila (long polling, `WaitTimeSeconds=10`) quando o produtor publicou, e cada mensagem que chegava era entregue a um deles. Nenhuma guia saiu duplicada, porque a mensagem recebida por um fica invisível para o outro. Dentro de cada consumidor a ordem foi crescente, mas a ordem global não foi mantida: as guias saíram intercaladas entre os dois processos, e não de R-001 a R-020 em sequência. A documentação do SQS diz que a fila padrão faz *best-effort ordering*: tenta manter a ordem de envio, mas as mensagens podem chegar fora de ordem de vez em quando. Quem precisa de ordem garantida usa uma fila FIFO.
 
 ### 3. A fila padrão garante entrega pelo menos uma vez, e a mesma mensagem pode chegar duas vezes. O que isso exige do consumidor? Como vocês o tornariam idempotente?
 
@@ -110,5 +110,5 @@ Vídeo (até 3 min): https://youtu.be/bzknvt2WHFo
 Declaração conforme a PO-CESAR-021.
 
 - **Ferramenta:** Claude (Anthropic).
-- **Finalidade:** apoio para escrever o script `executar-atividade.sh` (subir a fila, rodar os consumidores em segundo plano e salvar as evidências) e para revisar a redação do README e das respostas.
+- **Finalidade:** apoio para escrever o script `executar-atividade.sh` (subir a fila, rodar os consumidores em segundo plano e salvar as evidências), para gerar as imagens 02 a 05 da pasta `evidencias/` a partir dos logs `.txt` da execução e para revisar a redação do README e das respostas.
 - **Como validei:** rodei os experimentos no meu computador com o ElasticMQ e conferi as saídas com o que o enunciado pede: as 20 guias geradas, a mensagem inválida voltando a cada 15 s com o `ApproximateReceiveCount` subindo, a divisão entre os dois consumidores e a DLQ. Conferi as respostas com a documentação do SQS sobre visibility timeout, filas padrão e DLQ.
