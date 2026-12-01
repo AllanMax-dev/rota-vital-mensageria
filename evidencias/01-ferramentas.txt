@@ -1,0 +1,8 @@
+$ docker --version
+Docker version 29.5.2, build 79eb04c
+$ aws --version
+aws-cli/2.43.0 Python/3.14.10 Windows/11 exe/AMD64
+$ python --version
+Python 3.12.10
+$ python -c 'import boto3; print(boto3.__version__)'
+boto3 1.44.16

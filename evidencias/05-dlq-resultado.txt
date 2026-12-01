@@ -1,0 +1,5 @@
+$ aws sqs get-queue-attributes (guias e guias-dlq) --attribute-names ApproximateNumberOfMessages
+guias: {"ApproximateNumberOfMessages":"0","ApproximateNumberOfMessagesNotVisible":"0"}
+guias-dlq: {"ApproximateNumberOfMessages":"1","ApproximateNumberOfMessagesNotVisible":"0"}
+$ aws sqs receive-message --queue-url <guias-dlq> --endpoint-url http://localhost:9324
+{"hospital": "H-Recife"}

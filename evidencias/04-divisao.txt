@@ -1,0 +1,2 @@
+Consumidor A: PID 22716: 10 guias (R-002, R-004, R-006, R-008, R-010, R-012, R-014, R-016, R-018, R-020) - ordem crescente (mantida)
+Consumidor B: PID 22204: 10 guias (R-001, R-003, R-005, R-007, R-009, R-011, R-013, R-015, R-017, R-019) - ordem crescente (mantida)

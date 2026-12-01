@@ -1,0 +1,13 @@
+$ docker ps --filter name=rota-vital-elasticmq
+NAMES                  IMAGE                           PORTS                                         STATUS
+rota-vital-elasticmq   softwaremill/elasticmq-native   0.0.0.0:9324->9324/tcp, [::]:9324->9324/tcp   Up 1 second
+$ aws sqs create-queue --queue-name guias --attributes VisibilityTimeout=15 --endpoint-url http://localhost:9324
+{
+    "QueueUrl": "http://localhost:9324/000000000000/guias"
+}
+$ aws sqs get-queue-attributes --queue-url $URL --attribute-names VisibilityTimeout --endpoint-url http://localhost:9324
+{
+    "Attributes": {
+        "VisibilityTimeout": "15"
+    }
+}
